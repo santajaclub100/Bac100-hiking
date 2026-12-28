@@ -120,7 +120,7 @@ pt.set(e.pointerId,[e.clientX,e.clientY])});
 ["pointerup","pointercancel"].forEach(v=>map.addEventListener(v,e=>pt.delete(e.pointerId)));
 map.addEventListener("wheel",e=>{e.preventDefault();const r=s.getBoundingClientRect(),k=vb.h/r.height;zoom(e.deltaY>0?1.15:.87,vb.x+(e.clientX-r.left)*k,vb.y+(e.clientY-r.top)*k)},{passive:false});
 map.addEventListener("click",()=>sh.classList.remove("o"));
-function tm(m){return m>=60?Math.floor(m/60)+"시간"+(m%60?" "+m%60+"분":""):m+"분";}
+function tm(m){return m+"분";}
 const localDate=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const travel=m=>distanceText(m)+eta(m);
 function showOnlyMountain(i){

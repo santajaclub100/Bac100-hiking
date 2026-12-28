@@ -1,6 +1,10 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>블랙야크 100대 명산 기록</title>
+<title>산타자 100대명산</title>
+<meta name="theme-color" content="#2f7d4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="산타자">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%232f7d4f'/%3E%3Cpath d='M19 148L72 57l24 39 19-29 58 81z' fill='%23fff'/%3E%3Cpath d='m58 82 14-25 16 26-16-7z' fill='%23d3e6d7'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#f6f5f0;--sf:#fff;--tx:#1d2a22;--mu:#6b776f;--ln:#d9ddd5;--pv:#e9ece4;--ac:#2f7d4f;--rd:#e5392b}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141a16;--sf:#1e2721;--tx:#e8eee9;--mu:#93a39a;--ln:#33403a;--pv:#26322b;--ac:#5fc088;--rd:#ff6a5c}}
@@ -46,11 +50,11 @@ svg{width:100%;height:100%;display:block}
 .start-row button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 #t3,#t4{font-size:12px}
 </style></head><body>
-<header><h1>⛰ 블랙야크 100대 명산</h1><div class="head-right"><button id="searchToggle" class="search-toggle" aria-label="산 검색" title="산 검색">⌕</button><div class="cnt"><b id="c">0</b> / <span id="tot"></span></div></div></header>
+<header><h1>⛰ 산타자 100대명산</h1><div class="head-right"><button id="searchToggle" class="search-toggle" aria-label="산 검색" title="산 검색">⌕</button><div class="cnt"><b id="c">0</b> / <span id="tot"></span></div></div></header>
 <div id="searchBox" class="search-box"><div class="search-row"><input id="mountainSearch" type="search" placeholder="산 이름 검색 (예: 무등산)" autocomplete="off"><button id="searchClose" type="button">닫기</button></div><div id="searchResults" class="search-results"></div></div>
 <div class="tabs"><button id="t1" class="on">지도</button><button id="t2">목록</button><button id="t3">회원</button><button id="t4">순위</button></div>
 <div id="map"><div id="fallback" style="position:absolute;z-index:2;left:12px;right:12px;top:12px;background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:12px;font-size:13px;line-height:1.5">지도를 준비하고 있습니다. 이 안내가 계속 보이면 파일을 휴대폰의 <b>Chrome</b> 브라우저로 열어 주세요.</div><svg id="s"></svg><div class="zb"><button id="zi">+</button><button id="zo">−</button></div></div>
-<div id="list"></div>
+<div id="listTools" style="display:none;padding:0 16px 8px;gap:8px;align-items:center"><select id="listFilter" aria-label="완등 필터" style="flex:1;padding:9px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--tx)"><option value="todo">미완등만</option><option value="all">전체</option><option value="done">완등만</option></select><select id="listSort" aria-label="정렬 기준" style="flex:1;padding:9px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--tx)"><option value="distance">직선거리 가까운 순</option><option value="time">예상시간 짧은 순</option></select></div><div id="list"></div>
 <div id="memberPanel">
   <div class="panel-card">
     <h2>👤 회원 이름 설정</h2>
@@ -60,10 +64,10 @@ svg{width:100%;height:100%;display:block}
   </div>
   <div class="panel-card">
     <h2>🧭 출발지 선택</h2>
-    <div class="start-row"><button type="button" id="startCurrent">현재 위치</button><button type="button" id="startMuan">무안읍 센텀플로라</button><button type="button" id="startCustom">주소 직접 입력</button></div>
+    <div class="start-row"><button type="button" id="startYeonje">광주 연제동</button><button type="button" id="startCurrent">현재 위치</button><button type="button" id="startMuan">무안읍 센텀플로라</button><button type="button" id="startCustom">주소 직접 입력</button></div>
     <div class="field" id="customAddressWrap" style="display:none"><label for="customAddress">출발 주소 또는 장소명</label><input id="customAddress" placeholder="주소나 건물명을 입력하세요"></div>
     <button type="button" class="action secondary" id="saveStart">출발지 적용</button>
-    <p id="startStatus" class="notice">선택된 출발지: 광주 북구 양일로 70 (기존 설정)</p>
+    <p id="startStatus" class="notice">선택된 출발지: 광주 북구 연제동</p>
   </div>
   <div class="panel-card">
     <h2>🏔 내 완등 기록</h2>
@@ -82,7 +86,14 @@ const P=["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],D=[
 const $=id=>document.getElementById(id);
 const zi=$("zi"),zo=$("zo"),sh=$("sh"),sn=$("sn"),si=$("si"),sk=$("sk"),sl=$("sl"),c=$("c"),tot=$("tot"),t1=$("t1"),t2=$("t2");
 const NS="http://www.w3.org/2000/svg",s=$("s");
-let done={};try{done=JSON.parse(localStorage.getItem("by100")||"{}")}catch(e){}
+let done={};try{const saved=JSON.parse(localStorage.getItem("by100")||"{}");if(saved&&typeof saved==="object"&&!Array.isArray(saved))done=saved}catch(e){}
+const YEONJE={type:"yeonje",label:"광주 북구 연제동",lat:35.205,lon:126.865};
+const MUAN={type:"muan",label:"무안읍 센텀플로라",lat:34.9923700108377,lon:126.482009675895};
+const getStart=()=>{try{const p=JSON.parse(localStorage.getItem("bac100_start")||"null");if(!p||p.type==="legacy"||p.type==="yeonje")return {...YEONJE};if(p.type==="muan")return {...MUAN};return p}catch(e){return {...YEONJE}}};
+const km=(m,p=getStart())=>{if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon))return null;const rad=x=>x*Math.PI/180, a=Math.sin(rad(m[1]-p.lat)/2)**2+Math.cos(rad(p.lat))*Math.cos(rad(m[1]))*Math.sin(rad(m[2]-p.lon)/2)**2;return 6371*2*Math.asin(Math.min(1,Math.sqrt(a)))};
+const distanceText=m=>{const k=km(m);return k===null?"":"직선 "+Math.round(k)+"km · "};
+const eta=m=>{if(m[0]==="한라산")return "항공/선박 별도";const p=getStart();if(p.type==="yeonje")return "약 "+tm(m[5]);const k=km(m,p),base=km(m,YEONJE);if(k===null||!base)return "시간 확인 필요";return "약 "+tm(Math.max(10,Math.round((m[5]+(k-base)*1.1)/5)*5))};
+const detail=m=>m[6].toLocaleString()+"m · "+getStart().label+" · "+distanceText(m)+eta(m);
 const save=()=>{try{localStorage.setItem("by100",JSON.stringify(done))}catch(e){}};
 const W=680,H=1130;let vb={x:0,y:0,w:W,h:H},sel=null;
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||s).appendChild(e);return e};
@@ -94,7 +105,7 @@ MU.forEach(m=>el("path",{d:m[1],class:"mu"}));P.forEach(d=>el("path",{d,class:"p
 const rg=RG.map(([n,x,y,z])=>{const t=el("text",{class:"pn"+(z?" sm":"")});t.textContent=n;return [t,x,y]});
 const mn=MU.map(m=>{const t=el("text",{class:"mn"});t.textContent=m[0];return [t,m[2],m[3]]});
 const dots=[],lbs=[];
-D.forEach((m,i)=>{const g=el("g",{});el("circle",{r:6,class:"d"},g);el("path",{d:"M-11,8L-4,-7L0,0L4,-5L11,8Z",class:"m"},g);dots.push(g);const t=el("text",{class:"l"});const a=el("tspan",{x:11,y:-2},t);a.textContent=m[0];const b=el("tspan",{x:11,dy:14,class:"dt"},t);b.textContent=m[6]+"m · "+m[5]+"분";t.onclick=e=>{e.stopPropagation();openSh(i)};lbs.push(t)});
+D.forEach((m,i)=>{const g=el("g",{});el("circle",{r:6,class:"d"},g);el("path",{d:"M-11,8L-4,-7L0,0L4,-5L11,8Z",class:"m"},g);dots.push(g);const t=el("text",{class:"l"});const a=el("tspan",{x:11,y:-2},t);a.textContent=m[0];const b=el("tspan",{x:11,dy:14,class:"dt"},t);b.textContent=m[6]+"m · "+eta(m);t.onclick=e=>{e.stopPropagation();openSh(i)};lbs.push(t)});
 function fit(){const r=s.getBoundingClientRect(),a=r.width/r.height;vb.w=vb.h*a;s.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const k=vb.h/r.height,z=vb.h<H*.6;const T=(x,y)=>`translate(${x} ${y}) scale(${k})`;dots.forEach((g,i)=>g.setAttribute("transform",T(D[i][3],D[i][4])));lbs.forEach((t,i)=>{t.setAttribute("transform",T(D[i][3],D[i][4]));t.lastChild.style.display=z?"":"none"});rg.forEach(([t,x,y])=>{t.setAttribute("transform",T(x,y));t.style.display=vb.h>H*.5?"":"none"});mn.forEach(([t,x,y])=>t.setAttribute("transform",T(x,y)))}
 function reset(){vb={x:0,y:0,w:W,h:H};const r=s.getBoundingClientRect();vb.x=(W-r.width/r.height*H)/2;fit()}
 function zoom(f,cx,cy){const r=s.getBoundingClientRect();const a=r.width/r.height;cx=cx??vb.x+vb.w/2;cy=cy??vb.y+vb.h/2;const nh=Math.min(H*1.1,Math.max(H/12,vb.h*f));const q=nh/vb.h;vb.x=cx-(cx-vb.x)*q;vb.y=cy-(cy-vb.y)*q;vb.h=nh;fit()}
@@ -109,9 +120,9 @@ pt.set(e.pointerId,[e.clientX,e.clientY])});
 ["pointerup","pointercancel"].forEach(v=>map.addEventListener(v,e=>pt.delete(e.pointerId)));
 map.addEventListener("wheel",e=>{e.preventDefault();const r=s.getBoundingClientRect(),k=vb.h/r.height;zoom(e.deltaY>0?1.15:.87,vb.x+(e.clientX-r.left)*k,vb.y+(e.clientY-r.top)*k)},{passive:false});
 map.addEventListener("click",()=>sh.classList.remove("o"));
-const tm=m=>m>=60?Math.floor(m/60)+"시간"+(m%60?" "+m%60+"분":""):m+"분";
+function tm(m){return m>=60?Math.floor(m/60)+"시간"+(m%60?" "+m%60+"분":""):m+"분";}
 const localDate=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const travel=m=>m[0]==="한라산"?"항공/선박 이동 별도":tm(m[5]);
+const travel=m=>distanceText(m)+eta(m);
 function showOnlyMountain(i){
   // 검색 결과를 선택하면 선택한 산의 표시만 남기고 나머지는 숨긴다.
   dots.forEach((g,j)=>g.style.display=j===i?"":"none");
@@ -127,34 +138,36 @@ function showAllMountains(){
   rg.forEach(([t])=>t.style.display=""); mn.forEach(([t])=>t.style.display="");
   reset();
 }
-function openSh(i){sel=i;const m=D[i];sn.textContent=m[0];$("completionDate").value=(typeof done[m[0]]==="string"?done[m[0]]:localDate());si.textContent=m[6].toLocaleString()+"m · 🚗 광주 북구 양일로 70 → 약 "+tm(m[5]);upd();
-const savedStart=(()=>{try{return JSON.parse(localStorage.getItem("bac100_start")||"null")}catch(e){return null}})();
+function openSh(i){sel=i;const m=D[i];sn.textContent=m[0];$("completionDate").value=(typeof done[m[0]]==="string"?done[m[0]]:done[m[0]]?"":localDate());si.textContent=detail(m);upd();
+const savedStart=getStart();
  sl.href=`tmap://route?${savedStart&&savedStart.label?"startname="+encodeURIComponent(savedStart.label)+"&":""}${savedStart&&Number.isFinite(savedStart.lon)&&Number.isFinite(savedStart.lat)?"startx="+savedStart.lon+"&starty="+savedStart.lat+"&":""}goalname=${encodeURIComponent(m[0])}&goalx=${m[2]}&goaly=${m[1]}&reqCoordType=WGS84GEO&resCoordType=WGS84GEO`;
-const q=encodeURIComponent(m[0]+" 등산코스 높이");document.getElementById("ns").href="https://search.naver.com/search.naver?query="+q;document.getElementById("nm").href="https://map.naver.com/p/search/"+encodeURIComponent(m[0]);sh.classList.add("o")}
-function upd(){let n=0;D.forEach((m,i)=>{const k=!!done[m[0]];n+=k;dots[i].classList.toggle("dk",k);lbs[i].classList.toggle("k",k)});c.textContent=n;if(sel!=null){const v=done[D[sel][0]];sk.textContent=v?"완등 날짜 저장":"완등 날짜 저장";$("removeCompletion").style.display=v?"block":"none";si.textContent=D[sel][6].toLocaleString()+"m · 🚗 광주 북구 양일로 70 → 약 "+tm(D[sel][5])+(typeof v==="string"?" · 완등일 "+v:"");}rl()}
+const q=encodeURIComponent(m[0]);document.getElementById("ns").href="https://search.naver.com/search.naver?query="+q;document.getElementById("nm").href="https://map.naver.com/p/search/"+encodeURIComponent(m[0]);sh.classList.add("o")}
+function upd(){let n=0;D.forEach((m,i)=>{const k=!!done[m[0]];n+=k;dots[i].classList.toggle("dk",k);lbs[i].classList.toggle("k",k)});c.textContent=n;if(sel!=null){const v=done[D[sel][0]];sk.textContent=v?"완등 날짜 저장":"완등 날짜 저장";$("removeCompletion").style.display=v?"block":"none";si.textContent=detail(D[sel])+(typeof v==="string"?" · 완등일 "+v:"");}rl()}
 sk.onclick=()=>{if(sel==null)return;const n=D[sel][0],date=$("completionDate").value;if(!date){alert("완등 날짜를 선택해 주세요.");return;}done[n]=date;save();upd();alert(n+" 완등 날짜를 저장했습니다.")};
 $("removeCompletion").onclick=()=>{if(sel==null)return;const n=D[sel][0];if(!done[n])return;if(confirm(n+" 완등 기록을 삭제할까요?")){delete done[n];save();$("completionDate").value=localDate();upd();}};
 const L=document.getElementById("list");
-function rl(){L.innerHTML="";D.map((m,i)=>[m,i]).sort((a,b)=>a[0][5]-b[0][5]).forEach(([m,i])=>{const r=document.createElement("div");r.className="r";r.innerHTML=`<div class="n">${m[0]}</div><div class="t">${m[6]}m · ${travel(m)}</div>`;const b=document.createElement("button");b.className="ck"+(done[m[0]]?" k":"");b.textContent=done[m[0]]?"✓":"";b.onclick=()=>{done[m[0]]?delete done[m[0]]:done[m[0]]=1;save();upd()};r.querySelector(".n").onclick=()=>{go(1);openSh(i)};r.appendChild(b);L.appendChild(r)})}
+function rl(){L.innerHTML="";const filter=$("listFilter").value,sort=$("listSort").value,p=getStart();function value(m){if(m[0]==="한라산")return Infinity;if(sort==="distance"&&Number.isFinite(p.lat)&&Number.isFinite(p.lon))return km(m,p);return p.type==="yeonje"?m[5]:m[5]+((km(m,p)??km(m,YEONJE))-km(m,YEONJE))*1.1}D.map((m,i)=>[m,i]).filter(([m])=>filter==="all"||(filter==="done"?!!done[m[0]]:!done[m[0]])).sort((a,b)=>value(a[0])-value(b[0])).forEach(([m,i])=>{const r=document.createElement("div");r.className="r";r.innerHTML=`<div class="n">${m[0]}</div><div class="t">${m[6]}m · ${travel(m)}${typeof done[m[0]]==="string"?" · "+done[m[0]]:""}</div>`;const b=document.createElement("button");b.className="ck"+(done[m[0]]?" k":"");b.textContent=done[m[0]]?"✓":"";b.onclick=()=>{showSection("map");openSh(i)};r.querySelector(".n").onclick=()=>{showSection("map");openSh(i)};r.appendChild(b);L.appendChild(r)})}
 function go(t){map.style.display=t?"block":"none";L.style.display=t?"none":"block";t1.className=t?"on":"";t2.className=t?"":"on";if(t)fit()}
 t1.onclick=()=>go(1);t2.onclick=()=>go(0);
 // 상단 돋보기: 산 이름 검색 후 지도 상세정보로 이동
 const searchToggle=$("searchToggle"), searchBox=$("searchBox"), searchInput=$("mountainSearch"), searchResults=$("searchResults");
 searchToggle.onclick=()=>{searchBox.classList.toggle("on");if(searchBox.classList.contains("on")){searchInput.focus();searchInput.dispatchEvent(new Event("input"));}};
 $("searchClose").onclick=()=>{searchBox.classList.remove("on");searchResults.classList.remove("on");searchInput.value="";showAllMountains();};
-function renderSearch(){const q=searchInput.value.trim().toLowerCase();if(!q){searchResults.innerHTML="<div class=\"search-result\" style=\"color:var(--mu)\">산 이름을 입력해 주세요.</div>";searchResults.classList.add("on");return;}const matches=D.map((m,i)=>({m,i})).filter(x=>x.m[0].toLowerCase().includes(q)).slice(0,12);searchResults.innerHTML="";if(!matches.length){searchResults.innerHTML="<div class=\"search-result\">검색 결과가 없습니다.</div>";}else{matches.forEach(({m,i})=>{const item=document.createElement("div");item.className="search-result";item.textContent=m[0]+"  ";const small=document.createElement("small");small.textContent=m[6]+"m · "+tm(m[5]);item.appendChild(small);item.onclick=()=>{searchBox.classList.remove("on");searchResults.classList.remove("on");searchInput.value="";go(1);showOnlyMountain(i);openSh(i);};searchResults.appendChild(item);});}searchResults.classList.add("on");}
+function renderSearch(){const q=searchInput.value.trim().toLowerCase();if(!q){searchResults.innerHTML="<div class=\"search-result\" style=\"color:var(--mu)\">산 이름을 입력해 주세요.</div>";searchResults.classList.add("on");return;}const matches=D.map((m,i)=>({m,i})).filter(x=>x.m[0].toLowerCase().includes(q)).slice(0,12);searchResults.innerHTML="";if(!matches.length){searchResults.innerHTML="<div class=\"search-result\">검색 결과가 없습니다.</div>";}else{matches.forEach(({m,i})=>{const item=document.createElement("div");item.className="search-result";item.textContent=m[0]+"  ";const small=document.createElement("small");small.textContent=m[6]+"m · "+travel(m);item.appendChild(small);item.onclick=()=>{searchBox.classList.remove("on");searchResults.classList.remove("on");searchInput.value="";showSection("map");showOnlyMountain(i);openSh(i);};searchResults.appendChild(item);});}searchResults.classList.add("on");}
 searchInput.addEventListener("input",renderSearch);searchInput.addEventListener("keydown",e=>{if(e.key==="Enter"){const first=searchResults.querySelector(".search-result");if(first)first.click();}if(e.key==="Escape")$("searchClose").click();});
-const travelNote=document.createElement("div");travelNote.style.cssText="padding:8px 12px;color:#64748b;font-size:11px;line-height:1.5";travelNote.textContent="이동시간은 광주 북구 양일로 70 출발 기준의 대략적인 추정치입니다. 실제 시간은 교통·산행 입구에 따라 달라지며, 티맵 길찾기로 출발 전 확인해 주세요. 한라산은 항공/선박 이동이 별도입니다.";L.parentNode.insertBefore(travelNote,L);tot.textContent=D.length;addEventListener("resize",fit);reset();upd();const fb=$("fallback");if(fb)fb.remove();
+const travelNote=document.createElement("div");travelNote.style.cssText="padding:8px 12px;color:#64748b;font-size:11px;line-height:1.5";travelNote.textContent="직선거리는 산 좌표 기준이며, 차량시간은 기존 광주 추정치입니다. 티맵 실측·실시간 교통 정보가 아닙니다. 한라산은 항공/선박 별도.";L.parentNode.insertBefore(travelNote,L);tot.textContent=D.length;addEventListener("resize",fit);reset();upd();const fb=$("fallback");if(fb)fb.remove();
 
 // ===== 회원/출발지/순위 기능 =====
 const memberPanel=$("memberPanel"), rankPanel=$("rankPanel");
 const t3=$("t3"),t4=$("t4"),startStatus=$("startStatus");
 let memberName=localStorage.getItem("bac100_member_name")||"";
 $("memberName").value=memberName;
-let startChoice=JSON.parse(localStorage.getItem("bac100_start")||'{"type":"legacy","label":"광주 북구 양일로 70"}');
+let startChoice=getStart();
 function showSection(which){
   map.style.display=which==="map"?"block":"none";
   L.style.display=which==="list"?"block":"none";
+  $("listTools").style.display=which==="list"?"flex":"none";
+  sh.classList.remove("o");
   memberPanel.style.display=which==="member"?"block":"none";
   rankPanel.style.display=which==="rank"?"block":"none";
   [t1,t2,t3,t4].forEach(b=>b.classList.remove("on"));
@@ -163,7 +176,8 @@ function showSection(which){
   if(which==="rank")renderRanks();
   if(which==="member")renderMySummary();
 }
-t1.onclick=()=>showSection("map");t2.onclick=()=>showSection("list");t3.onclick=()=>showSection("member");t4.onclick=()=>showSection("rank");
+$("listFilter").onchange=rl;$("listSort").onchange=rl;
+t1.onclick=()=>{showSection("map");showAllMountains()};t2.onclick=()=>showSection("list");t3.onclick=()=>showSection("member");t4.onclick=()=>showSection("rank");
 $("saveMember").onclick=()=>{
   const value=$("memberName").value.trim();
   if(!value){alert("회원 이름을 입력해 주세요.");return;}
@@ -198,6 +212,7 @@ function renderRanks(){
   make("count");make("height");
 }
 function paintStartChoice(){
+  $("startYeonje").classList.toggle("on",startChoice.type==="yeonje");
   $("startCurrent").classList.toggle("on",startChoice.type==="current");
   $("startMuan").classList.toggle("on",startChoice.type==="muan");
   $("startCustom").classList.toggle("on",startChoice.type==="custom");
@@ -221,10 +236,11 @@ function pickStart(type){
     },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
     return;
   }
-  startChoice={type,label:type==="muan"?"무안읍 센텀플로라":$("customAddress").value.trim()};
+  startChoice=type==="yeonje"?{...YEONJE}:type==="muan"?{...MUAN}:{type,label:$("customAddress").value.trim()};
   paintStartChoice();
   startStatus.textContent="선택 예정 출발지: "+(startChoice.label||"주소를 입력해 주세요");
 }
+$("startYeonje").onclick=()=>pickStart("yeonje");
 $("startCurrent").onclick=()=>pickStart("current");
 $("startMuan").onclick=()=>pickStart("muan");
 $("startCustom").onclick=()=>pickStart("custom");
@@ -253,7 +269,7 @@ $("saveStart").addEventListener("click",(event)=>{
     }
     localStorage.setItem("bac100_start",JSON.stringify(startChoice));
     startStatus.textContent="출발지 적용 완료: "+startChoice.label+" · 이 기기에 저장되었습니다.";
-    paintStartChoice();
+    paintStartChoice();refreshTravel();
     alert("출발지 적용 완료! 선택한 출발지를 이 기기에 저장했습니다.");
   } catch(error) {
     startStatus.textContent="출발지를 저장하지 못했습니다. 브라우저 저장공간 설정을 확인해 주세요.";
@@ -265,7 +281,11 @@ function restoreStart(){
   if(startChoice.type==="custom")$("customAddress").value=startChoice.label||"";
   startStatus.textContent="선택된 출발지: "+(startChoice.label||"출발지를 선택해 주세요");
 }
-restoreStart();renderMySummary();renderRanks();
+function refreshTravel(){const p=getStart();travelNote.textContent=p.type==="yeonje"?"연제동 기준 직선거리 · 차량시간은 기존 광주 추정치(실시간 아님). 실제 주행은 티맵 확인.":Number.isFinite(p.lat)?"선택한 출발지 기준 직선거리 · 차량시간은 거리 차이로 보정한 추정치(실시간 아님).":"주소 좌표를 확인할 수 없어 기존 광주 순서를 유지합니다. 차량시간은 티맵에서 확인하세요.";lbs.forEach((t,i)=>t.lastChild.textContent=D[i][6]+"m · "+eta(D[i]));rl()}
+restoreStart();refreshTravel();renderMySummary();renderRanks();
+// 개인 기록은 공개 저장소에 포함하지 않는다. 주소 해시로 일회성 복원하고 기존 기록/날짜는 덮어쓰지 않는다.
+function restoreFromLink(){if(!location.hash.startsWith("#restore="))return;try{const requested=decodeURIComponent(location.hash.slice(9)).split(",");const names=[...new Set(requested)].filter(n=>D.some(m=>m[0]===n));const missing=names.filter(n=>!done[n]);if(!missing.length||confirm("이 기기에 완등 기록 "+missing.length+"개를 추가할까요? 기존 기록과 날짜는 유지됩니다.")){missing.forEach(n=>done[n]=1);save();upd();renderMySummary();renderRanks();history.replaceState(null,"",location.pathname+location.search)}}catch(e){console.warn("기록 복원 실패",e)}}
+restoreFromLink();
 
 window.addEventListener("error",e=>{const box=document.getElementById("map");if(box&&!box.querySelector(".error-note")){const n=document.createElement("div");n.className="error-note";n.style.cssText="position:absolute;left:10px;right:10px;top:10px;background:#fff0ee;color:#9b1c12;padding:10px;border-radius:10px;font-size:12px;z-index:9";n.textContent="화면을 표시하는 중 오류가 발생했습니다. 페이지를 다시 열어 주세요.";box.appendChild(n);}});
 </script></body></html>
